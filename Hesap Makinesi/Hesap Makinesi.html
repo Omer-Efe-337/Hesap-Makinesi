@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gelişmiş Hesap Makinesi</title>
+  <style>
+    body {
+      background-color: #2c2f33;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .calculator {
+      background-color: #23272a;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #7289da;
+      width: 340px;
+    }
+    #display {
+      background-color: #2c2f33;
+      color: white;
+      font-size: 2em;
+      padding: 15px;
+      text-align: right;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      height: 50px;
+      overflow-x: auto;
+      user-select: none;
+    }
+    .history {
+      color: #999;
+      font-size: 0.9em;
+      margin-bottom: 10px;
+      height: 40px;
+      overflow-y: auto;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 15px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 8px;
+      background-color: #7289da;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button.operator {
+      background-color: #99aab5;
+    }
+    button.equal {
+      background-color: #2ecc71;
+    }
+    button.clear {
+      background-color: #e74c3c;
+    }
+    button.backspace {
+      background-color: #f39c12;
+    }
+    button.copy {
+      background-color: #3498db;
+    }
+    button:hover {
+      background-color: #99aab5;
+    }
+    @media screen and (max-width: 400px) {
+      .calculator {
+        width: 90vw;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display">0</div>
+    <div class="history" id="history"></div>
+    <div class="buttons">
+      <button class="clear">C</button>
+      <button class="backspace">&larr;</button>
+      <button class="operator">/</button>
+      <button class="operator">*</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator">-</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">+</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="equal">=</button>
+
+      <button>0</button>
+      <button>.</button>
+      <button>(</button>
+      <button>)</button>
+
+      <button class="copy" onclick="copyToClipboard()">Kopyala</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const history = document.getElementById('history');
+    const buttons = document.querySelectorAll('button');
+    let currentInput = '';
+
+    buttons.forEach(button => {
+      const value = button.textContent;
+
+      if (button.classList.contains('clear')) {
+        button.addEventListener('click', () => {
+          currentInput = '';
+          display.textContent = '0';
+        });
+        return;
+      }
+
+      if (button.classList.contains('backspace')) {
+        button.addEventListener('click', () => {
+          currentInput = currentInput.slice(0, -1);
+          display.textContent = currentInput || '0';
+        });
+        return;
+      }
+
+      if (button.classList.contains('equal')) {
+        button.addEventListener('click', () => {
+          try {
+            const result = eval(currentInput);
+            history.textContent = currentInput + ' = ' + result;
+            currentInput = result.toString();
+            display.textContent = currentInput;
+          } catch {
+            display.textContent = 'Hata';
+            currentInput = '';
+          }
+        });
+        return;
+      }
+
+      if (!button.onclick) {
+        button.addEventListener('click', () => {
+          currentInput += value;
+          display.textContent = currentInput;
+        });
+      }
+    });
+
+    function copyToClipboard() {
+      navigator.clipboard.writeText(display.textContent).then(() => {
+        alert("Sonuç kopyalandı!");
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.match(/[0-9\+\-\*\/\.\(\)]/)) {
+        currentInput += e.key;
+        display.textContent = currentInput;
+      } else if (e.key === 'Enter') {
+        try {
+          const result = eval(currentInput);
+          history.textContent = currentInput + ' = ' + result;
+          currentInput = result.toString();
+          display.textContent = currentInput;
+        } catch {
+          display.textContent = 'Hata';
+          currentInput = '';
+        }
+      } else if (e.key === 'Backspace') {
+        currentInput = currentInput.slice(0, -1);
+        display.textContent = currentInput || '0';
+      } else if (e.key === 'Escape') {
+        currentInput = '';
+        display.textContent = '0';
+      }
+    });
+  </script>
+</body>
+</html>
